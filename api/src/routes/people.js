@@ -28,6 +28,7 @@ import { getPersonPublications, updatePersonPublication,
 import { searchPersonPublications, addPersonPublication } from './controllers/people/add-publications.js'
 import { getImportCandidates, importPublication } from './controllers/people/add-sources-publications.js'
 import { getProductivityCounts } from './controllers/people/productivity-counts.js'
+import { getPersonUser, updatePersonUser } from './controllers/managers/manage-user.js'
 import multer from 'multer'
 
 const router = Router()
@@ -249,6 +250,14 @@ router.post('/:personId/publications/:source/import',
 router.get('/:personId/productivity/counts',
     requireAuth, requireCapability('edit_people_data', 'people', 'personId'),  getProductivityCounts)
 
+// the following routes are for managers to manage user accounts for people
+// in their units
+router.get('/:personId/user',
+    requireAuth, requireCapability('edit_people_data', 'people', 'personId', {allowSelf: false}),
+    getPersonUser)
+router.put('/:personId/user',
+    requireAuth, requireCapability('edit_people_data', 'people', 'personId', {allowSelf: false}),
+    updatePersonUser)
 
 
 export default router

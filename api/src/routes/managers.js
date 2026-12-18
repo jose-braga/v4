@@ -3,10 +3,7 @@ import { requireAuth } from '../middleware/requireAuth.js'
 import { requireCapability } from '../middleware/requireCapability.js'
 import { getCurrentMembers, getPastMembers, getUnits } from './controllers/managers/unit-members.js'
 
-
 const router = Router()
-
-
 
 /**
  * Endpoints

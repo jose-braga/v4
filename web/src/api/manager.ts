@@ -138,3 +138,28 @@ export async function fetchUnitMembers(
     )
     return data.result // unwrap { status, count, ..., result }
 }
+
+/* note that the API endpoint for fetching/updating
+ * a person's user account is now under /api/people/:personId/user,
+ * not under /api/managers/:userID/units/:unitID/people/:personId/user
+ */
+export interface UserPayload {
+    username: string
+    password?: string // empty / missing = keep the current one
+}
+
+export async function fetchPersonUser(personId: string): Promise<UserPayload> {
+    const { data } = await apiClient.get(
+        `/api/people/${personId}/user`)
+    return data
+}
+export async function updatePersonUser(
+    personId: string,
+    payload: UserPayload
+): Promise<UserPayload> {
+    const { data } = await apiClient.put(
+        `/api/people/${personId}/user`,
+        payload
+    )
+    return data
+}
