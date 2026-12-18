@@ -4,6 +4,8 @@ import { pool } from '../db.js'
 
 const router = Router()
 
+const VOLATILE = new Set(['cost-centers-orders'])
+
 // Whitelist: URL segment -> query. Table names never come from user input.
 // Convention: every query returns at least `id` and `name`.
 const lookups = {
@@ -76,8 +78,14 @@ const lookups = {
     'supervisor-types':       `SELECT id, name_en AS name FROM responsible_types ORDER BY name_en`,
     'author-types':         `SELECT id, name_en AS name FROM author_types ORDER BY sort_order`,
     'publication-types':    `SELECT id, name_en AS name FROM publication_types ORDER BY sort_order`,
-
-
+    'list-categories':      `SELECT id, name_en AS name FROM list_categories ORDER BY name_en`,
+    'order-statuses':       `SELECT id, name_en AS name FROM order_statuses ORDER BY id`,
+    'account-roles':        `SELECT id, name_en AS name FROM account_roles ORDER BY id`,
+    'cost-centers-orders':  `SELECT id, CONCAT(name_en, IF(active, '', ' (inactive)')) AS name
+                                FROM cost_centers_orders ORDER BY name_en`,
+    'stock-item-statuses': `SELECT id, name_en AS name FROM stock_item_statuses ORDER BY id`,
+    'quantity-types': `SELECT id, name_singular_en AS name FROM quantity_types ORDER BY name_singular_en`,
+    
 
 }
 
@@ -92,7 +100,7 @@ router.get('/:name', async (req, res) => {
 
     try {
         const [rows] = await pool.query(lookups[name])
-        res.set('Cache-Control', 'public, max-age=3600') // reference data changes rarely
+        res.set('Cache-Control', VOLATILE.has(name) ? 'no-cache' : 'public, max-age=3600')
         res.json(rows)
     } catch (err) {
         console.error(`Lookup ${name} error:`, err)

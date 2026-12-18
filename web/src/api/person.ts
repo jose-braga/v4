@@ -444,3 +444,10 @@ export async function importCandidate(
     })
     return data
 }
+
+export type ProductivityCounts = Record<string, number>
+
+export async function fetchProductivityCounts(personId: string): Promise<ProductivityCounts> {
+    const { data } = await apiClient.get(`/api/people/${personId}/productivity/counts`)
+    return data
+}

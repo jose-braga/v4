@@ -27,6 +27,7 @@ import { getPersonPublications, updatePersonPublication,
 } from './controllers/people/publications.js'
 import { searchPersonPublications, addPersonPublication } from './controllers/people/add-publications.js'
 import { getImportCandidates, importPublication } from './controllers/people/add-sources-publications.js'
+import { getProductivityCounts } from './controllers/people/productivity-counts.js'
 import multer from 'multer'
 
 const router = Router()
@@ -244,6 +245,9 @@ router.get('/:personId/publications/:source/candidates',
 router.post('/:personId/publications/:source/import',
     requireAuth, requireCapability('edit_people_data', 'people', 'personId'),
     importPublication)
+
+router.get('/:personId/productivity/counts',
+    requireAuth, requireCapability('edit_people_data', 'people', 'personId'),  getProductivityCounts)
 
 
 

@@ -2,7 +2,8 @@
     <v-container fluid>
         <v-row>
             <v-col cols="12" md="3" xl="2">
-                <v-card v-if="mdAndUp" class="position-sticky" style="top: 16px">
+                <v-card v-if="mdAndUp" class="sticky-menu"
+                >
                     <v-list nav density="comfortable">
                         <template v-for="g in groups" :key="g.title ?? 'main'">
                             <v-list-subheader v-if="g.title">{{ g.title }}</v-list-subheader>
@@ -40,10 +41,13 @@
             <v-col v-if="active === 'publications'"
                 cols="12" md="9" xl="10">
                 <AuthorNamesSection class="mb-4"/>
-                <PersonPublicationsSection class="mb-4"/>
+                <PersonPublicationsSection class="mb-4"
+                    @changed="loadCounts"
+                />
             </v-col>
-            <v-col v-if="active === 'projects'"
+            <v-col v-else
                 cols="12" md="9" xl="10">
+                <UnderConstruction class="mb-4"/>
 
             </v-col>
         </v-row>
@@ -53,12 +57,19 @@
 <script setup lang="ts">
 import AuthorNamesSection from '@/components/person/productivity/AuthorNamesSection.vue'
 import PersonPublicationsSection from '@/components/person/productivity/PersonPublicationsSection.vue'
+import UnderConstruction from '@/components/common/UnderConstruction.vue'
 
 
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { fetchProductivityCounts } from '@/api/person'
+import { useTargetPersonId } from '@/composables/useTargetPersonId'
 import { useDisplay } from 'vuetify'
 
 const { mdAndUp } = useDisplay()
+
+const personId = useTargetPersonId()
+
+const counts = ref<Record<string, number>>({})
 
 interface Section {
     key: string
@@ -81,14 +92,27 @@ const groups = [
     { title: 'Other', items: sections.filter((s) => s.group === 'other') },
 ]
 
-// demo values: in the real tab they come from one API call (see below)
-const counts = ref<Record<string, number>>({
-    publications: 124, projects: 7, communications: 38, meetings: 4, patents: 0, prizes: 3,
-})
+async function loadCounts() {
+    try {
+        counts.value = await fetchProductivityCounts(personId.value)
+    } catch {
+        // counts are decorative: keep the previous values and show "–" if there are none
+    }
+}
+
+onMounted(loadCounts)
 
 const active = ref('publications')
 const activeSection = computed(() => sections.find((s) => s.key === active.value)!)
 const selectItems = computed(() =>
-    sections.map((s) => ({ value: s.key, title: `${s.label} (${counts.value[s.key] ?? 0})` })),
+    sections.map((s) => ({ value: s.key, title: `${s.label} (${counts.value[s.key] ?? '–'})` })),
 )
 </script>
+
+<style scoped>
+.sticky-menu {
+    position: sticky;
+    /* Automatically clears a Vuetify <v-app-bar> if present, plus 16px breathing room */
+    top: calc(var(--v-layout-top, 0px) + 16px);
+}
+</style>

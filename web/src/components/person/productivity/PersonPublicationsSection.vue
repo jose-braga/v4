@@ -5,30 +5,46 @@
             Publications
             <v-chip size="small" class="ml-2">{{ count }}</v-chip>
         </v-card-title>
+        <v-card-subtitle class="mt-1">
+            For adding publications, first, check if any publications missing from this list are already in the database.
+            If not, then import from ORCID (or PURE if you are from NOVA FCT).
+
+        </v-card-subtitle>
         <v-card-text class="mt-4">
 
             <v-row class="align-center">
-                To add:
+                <b>To add:</b>
+                <v-btn color="primary"
+                    variant="tonal"
+                    prepend-icon="mdi-plus"
+                    class="mr-6"
+                    @click="searchOpen = true">
+                    1. Claim from DB
+                </v-btn>
                 <v-menu>
                     <template #activator="{ props: menuProps }">
-                        <v-btn v-bind="menuProps" color="primary" variant="tonal"
+                        <v-btn v-bind="menuProps"
+                            color="green-accent-1" flat
                             class="mr-3"
-                            prepend-icon="mdi-download-outline" append-icon="mdi-menu-down">Import</v-btn>
+                            prepend-icon="mdi-download-outline"
+                            append-icon="mdi-menu-down"
+                        >
+                            2. Import
+                        </v-btn>
                     </template>
                     <v-list density="compact">
                         <v-list-item prepend-icon="mdi-identifier"
+                            base-color="light-green-darken-3"
                             title="From ORCID"
                             @click="openImport('orcid')" />
                         <v-list-item prepend-icon="mdi-bank-outline"
+                            base-color="blue-grey"
                             title="From repository (PURE@FCT)"
                             @click="openImport('pure')" />
                     </v-list>
                 </v-menu>
 
-                <v-btn color="primary" variant="tonal"
-                    prepend-icon="mdi-plus"
-                    class="mr-6"
-                    @click="searchOpen = true">Claim from DB</v-btn>
+
 
             </v-row>
         </v-card-text>
@@ -117,6 +133,8 @@ import ImportCandidatesDialog from './ImportCandidatesDialog.vue'
 
 const personId = useTargetPersonId()
 
+const emit = defineEmits<{ changed: [] }>()
+
 const items = ref<PersonPublication[]>([])
 const loading = ref(true)
 const error = ref('')
@@ -133,6 +151,7 @@ const searchOpen = ref(false)
 function onAdded(row: PersonPublication) {
     items.value.unshift(row)
     notify('Publication added', 'success')
+    emit('changed')
 }
 
 const headers = [
@@ -208,6 +227,7 @@ async function doDissociate() {
         items.value = items.value.filter((p) => p.publication_id !== id)
         confirmOpen.value = false
         notify('Publication removed from this person', 'success')
+        emit('changed')
     } catch (err) {
         notify((err as { message?: string }).message ?? 'Could not remove')
     } finally {

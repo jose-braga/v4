@@ -28,6 +28,20 @@ export async function getFeatures(personId) {
     const features = []
     if (lisbon) features.push('spaces')                  // any Lisbon-pole member, any unit
     if (lisbon && ucibio) features.push('warehouse')     // Lisbon pole and UCIBIO
+    const [am] = await pool.query(`SELECT 1
+        FROM account_managers am
+        JOIN users ON am.user_id = users.id
+        JOIN people ON users.id = people.user_id
+        WHERE people.id = ? LIMIT 1`, [personId]);
+    if (am.length) features.push('warehouse-accounts-manager');
+
+    const [sm] = await pool.query(`SELECT 1
+        FROM stock_managers sm
+        JOIN users ON sm.user_id = users.id
+        JOIN people ON users.id = people.user_id
+        WHERE people.id = ?
+        LIMIT 1`, [personId]);
+    if (sm.length) features.push('warehouse-stock-manager');
     return features
 }
 

@@ -1,0 +1,1 @@
+export const ACCOUNT_ROLE_RESPONSIBLE = 1 // account_roles.id of the responsible

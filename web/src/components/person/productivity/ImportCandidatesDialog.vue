@@ -17,7 +17,7 @@
                 <template v-if="loaded && identifier">
                     <v-row dense class="align-center mb-2">
                         <v-col cols="12" md="7" class="text-medium-emphasis">
-                            {{ items.length }} new publication(s) found.
+                            {{ items.length }} <u>new publication(s)</u> found.
                             {{ alreadyInDb }} already in the database and hidden;
                             {{ excludedByType }} of other types ignored<template v-if="excludedText"> ({{ excludedText }})</template>.
                         </v-col>

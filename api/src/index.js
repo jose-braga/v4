@@ -5,6 +5,7 @@ import authRouter from './routes/auth.js'
 import lookupsRouter from './routes/lookups.js'
 import peopleRouter from './routes/people.js'
 import managersRouter from './routes/managers.js'
+import warehouseRouter from './routes/warehouse.js'
 import morgan from 'morgan'
 
 const app = express()
@@ -26,6 +27,7 @@ app.use('/api/auth', authRouter)
 // People, labs, units, management routes
 app.use('/api/people', peopleRouter)
 app.use('/api/managers', managersRouter)
+app.use('/api/warehouse', warehouseRouter)
 
 // Lookup routes
 app.use('/api/lookups', lookupsRouter)

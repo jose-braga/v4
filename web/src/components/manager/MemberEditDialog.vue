@@ -1,22 +1,26 @@
 <template>
-    <v-dialog v-model="open" max-width="1600" scrollable>
-        <v-card v-if="member">
-            <v-toolbar density="compact">
-                <v-toolbar-title>{{ displayName }}</v-toolbar-title>
-                <v-btn icon="mdi-close" @click="open = false"></v-btn>
-            </v-toolbar>
+    <v-dialog v-model="open" max-width="1600" height="90vh">
+        <v-card v-if="member" class="d-flex flex-column h-100">
+            <!-- header: a plain block, so nothing inside can grow or shrink -->
+            <div class="flex-shrink-0">
+                <v-toolbar density="compact">
+                    <v-toolbar-title>{{ displayName }}</v-toolbar-title>
+                    <v-btn icon="mdi-close" @click="open = false"></v-btn>
+                </v-toolbar>
 
-            <v-alert type="info" variant="tonal" density="compact" class="mx-4 mt-3">
-                You are editing information on behalf of {{ displayName }}.
-            </v-alert>
+                <v-alert type="info" variant="tonal" density="compact" class="mx-4 mt-3">
+                    You are editing information on behalf of {{ displayName }}.
+                </v-alert>
 
-            <v-tabs v-model="tab" color="primary" class="px-3">
-                <v-tab v-for="t in tabs" :key="t.key" :value="t.key">{{ t.label }}</v-tab>
-            </v-tabs>
-            <v-divider></v-divider>
+                <v-tabs v-model="tab" color="primary" class="px-3">
+                    <v-tab v-for="t in tabs" :key="t.key" :value="t.key">{{ t.label }}</v-tab>
+                </v-tabs>
+                <v-divider></v-divider>
+            </div>
 
-            <!-- keyed by person so switching people never shows stale data -->
-            <v-card-text :key="member.person_id" class="pa-4">
+            <!-- body: takes the remaining height and scrolls by itself.
+                 keyed by person so switching people never shows stale data -->
+            <v-card-text :key="member.person_id" class="flex-grow-1 overflow-y-auto pa-4" style="min-height: 0">
                 <v-window v-model="tab">
                     <v-window-item v-for="t in tabs" :key="t.key" :value="t.key">
                         <component :is="tabComponents[t.key]" />
@@ -36,6 +40,7 @@ import { managerOnlyTabs } from '@/components/manager/managerTabs'
 import PersonPersonal from '@/pages/person/personal/PersonPersonal.vue'
 import PersonProfessional from '@/pages/person/professional/PersonProfessional.vue'
 import PersonInstitutional from '@/pages/person/institutional/PersonInstitutional.vue'
+import PersonProductivity from '@/pages/person/productivity/PersonProductivity.vue'
 import PermissionsControl from '@/components/manager/PermissionsControl.vue'
 import UserSettings from '@/components/manager/UserSettings.vue'
 
@@ -55,6 +60,7 @@ const tabComponents: Record<DialogTabKey, Component> = {
     'personal': PersonPersonal,
     'professional-academic': PersonProfessional,
     'institutional-scientific': PersonInstitutional,
+    'productivity': PersonProductivity,
 }
 const tab = ref('personal')
 
@@ -62,3 +68,6 @@ watch(open, (isOpen) => {
     if (isOpen) tab.value = 'personal'
 })
 </script>
+
+<style scoped>
+</style>

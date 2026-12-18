@@ -1,4 +1,4 @@
-import { getFeatures } from '../utils/features'
+import { getFeatures } from '../utils/features.js'
 
 export function requireFeature(feature) {
     return async (req, res, next) => {
